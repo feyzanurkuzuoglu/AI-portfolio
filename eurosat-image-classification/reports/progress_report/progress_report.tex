@@ -1,0 +1,169 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+
+\graphicspath{{../../results/figures/}{../../results/validation_diagnostics/}}
+
+\title{The Effect of Model Architecture and Color Information on Satellite Image Classification --- Progress Report}
+
+\author{Merve Baykan \& Feyza Nur Kuzuo\u{g}lu \\
+AID202: Foundations of Machine Learning (Fall 2026) \\
+Hacettepe University
+}
+
+\iclrfinalcopy
+
+\begin{document}
+
+\maketitle
+\lhead{AID202 $\cdot$ Fall 2026 --- Project 02 Progress Report (Milestone: Dec 8)}
+
+\begin{abstract}
+This progress report summarizes our work as of the December 8 milestone on land-use and land-cover classification using Sentinel-2 optical satellite imagery from the EuroSAT benchmark. To avoid optimistic bias from spatial autocorrelation, we adopt the official longitude-separated \texttt{EuroSATSpatial} split in TorchGeo ($16{,}200$ training, $5{,}400$ validation, and $5{,}400$ held-out test patches across $10$ classes) and enforce a strict validation-only development protocol. To date, we have completed dataset auditing, train-only normalization, a resumable lossless RGB caching pipeline, our multinomial Logistic Regression baselines, and preliminary Small CNN experiments in both RGB and grayscale representations. On the spatial validation split, the Small CNN substantially outperforms Logistic Regression ($0.7469$ vs.\ $0.3403$ macro-F1 on RGB; $0.6643$ vs.\ $0.1942$ on grayscale), and removing color reduces validation macro-F1 for both architectures. The held-out test split remains strictly locked and untouched while we complete validation diagnostics, matched-device timing benchmarks, and final evaluation prior to the December 22 presentation and December 31 final submission.
+\end{abstract}
+
+\section{Introduction and Problem Formulation}
+
+Automated land-use and land-cover (LULC) classification from satellite imagery supports environmental monitoring, agricultural mapping, and urban planning. While deep convolutional neural networks (CNNs) achieve high accuracy on standard optical benchmarks such as EuroSAT \citep{helber2019eurosat}, two practical questions arise in resource-constrained or geographically split Earth observation (EO) settings: (i) how much gain a compact spatial model provides over a linear pixel baseline when nearby patches are excluded from training, and (ii) how much classification signal comes from RGB color bands relative to grayscale luminance alone.
+
+Our project investigates a controlled $2 \times 2$ comparison crossing two model architectures (multinomial Logistic Regression vs.\ a small two-convolution CNN) and two input representations (3-channel RGB vs.\ 1-channel grayscale) on EuroSAT. Specifically, we test two hypotheses:
+\begin{enumerate}
+    \item \textbf{Spatial feature hypothesis:} A small CNN trained from scratch will substantially outperform multinomial Logistic Regression on flattened pixels because land-cover categories depend on translation-invariant textures, edges, and shapes (e.g., road networks, building grids, river meanders) rather than fixed pixel coordinates.
+    \item \textbf{Color information hypothesis:} RGB imagery will outperform grayscale imagery across both architectures because spectral color cues help disambiguate categories with similar spatial textures (e.g., water bodies vs.\ dense forest, or annual vs.\ permanent crops).
+\end{enumerate}
+
+A central methodological concern in EO benchmarks is \emph{spatial leakage}: random train/test splits of nearby satellite patches place visually similar neighborhoods in both splits, inflating accuracy \citep{ploton2020spatial}. Accordingly, we fix our splits using TorchGeo's official longitude-separated \texttt{EuroSATSpatial} manifests \citep{stewart2025torchgeo} and keep the $5{,}400$-image test set strictly locked until validation diagnostics are complete.
+
+\section{Related Work}
+
+\citet{helber2019eurosat} introduced the EuroSAT benchmark comprising $27{,}000$ geo-referenced Sentinel-2A patches ($64 \times 64$ pixels, $10\text{ m}$ resolution in RGB bands) spanning $10$ LULC classes across $34$ European countries and multiple seasons. They demonstrated strong classification performance with deep CNNs (e.g., ResNet-50), establishing EuroSAT as a standard EO benchmark. Rather than maximizing raw accuracy with deep pretrained backbones, our study uses EuroSAT to perform a controlled empirical ablation of model simplicity and spectral color under strict spatial separation.
+
+\citet{castelluccio2015land} studied CNN-based remote sensing scene classification on aerial and satellite tiles (UC Merced and Brazilian Coffee Scenes), comparing training from scratch against fine-tuning ImageNet-pretrained networks such as CaffeNet and GoogLeNet. Their findings motivate using CNNs to capture spatial scene layout; in contrast, we evaluate a lightweight two-convolution CNN trained from scratch directly against a linear baseline.
+
+From a representation and splitting perspective, \citet{neumann2019indomain} highlighted the importance of standardized remote-sensing evaluation protocols, while \citet{ploton2020spatial} demonstrated how spatial autocorrelation leads random cross-validation to severely overestimate geographic generalization. To prevent this leakage, \citet{stewart2025torchgeo} provide official longitude-based \texttt{EuroSATSpatial} splits in TorchGeo, which form the exact data foundation of our experimental setup.
+
+\section{Dataset, Preprocessing, and Experimental Setup}
+
+\subsection{Modality, Geographic Splits, and Class Distribution}
+
+We use Sentinel-2 optical bands \texttt{B04} (Red, $665\text{ nm}$), \texttt{B03} (Green, $560\text{ nm}$), and \texttt{B02} (Blue, $490\text{ nm}$) at $10\text{ m}$ ground sampling distance ($64 \times 64$ pixels per patch) loaded via TorchGeo v0.10.1 \texttt{EuroSATSpatial} \citep{stewart2025torchgeo}. All $27{,}000$ GeoTIFF filenames were audited across the official longitude-separated splits: $16{,}200$ training ($60\%$), $5{,}400$ validation ($20\%$), and $5{,}400$ held-out test ($20\%$), with zero filename overlap across any split pair.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.94\linewidth]{class_distribution.png}
+    \caption{EuroSATSpatial class counts across the official longitude-separated training ($16{,}200$), validation ($5{,}400$), and test ($5{,}400$) splits. Geographic separation creates pronounced class-prevalence shifts (e.g., \texttt{SeaLake} rises from $6.0\%$ in training to $23.9\%$ in validation, while \texttt{Pasture} drops from $10.9\%$ to $2.2\%$).}
+    \label{fig:class-dist}
+\end{figure}
+
+As shown in Figure~\ref{fig:class-dist}, exploratory audit of the official manifests revealed a crucial consequence of geographic separation: unlike random splits, class proportions shift noticeably across regions. For instance, \texttt{SeaLake} is the smallest training class ($975$ images, $6.0\%$) yet the largest validation class ($1{,}289$ images, $23.9\%$), whereas \texttt{Pasture} drops from $1{,}767$ training images ($10.9\%$) to only $118$ validation images ($2.2\%$). This imbalance directly confirms why accuracy alone can mislead model selection and motivates using \textbf{macro-averaged F1} as our primary selection and evaluation metric.
+
+\subsection{Controlled Preprocessing and Caching Pipeline}
+
+Sentinel-2 Level-1C digital numbers are stored as 16-bit integers rather than $0\text{--}255$ photographs. To preserve dynamic range without clipping outliers, raw pixel values are divided by a fixed reflectance constant $10{,}000.0$ for modeling (a separate division by $3{,}000.0$ with $[0,1]$ clipping is used strictly for visual inspection; see Figure~\ref{fig:rgb-gray}). For the grayscale condition, scaled RGB tensors are converted to a single luminance channel via standard BT.601 weights:
+\begin{equation}
+I_{\text{gray}} = 0.299\,R + 0.587\,G + 0.114\,B.
+\end{equation}
+Channel-wise means and standard deviations are computed in a single streaming pass over the \textbf{training split only} (Table~\ref{tab:norm-stats}) and locked by SHA-256 checksum across all experiments. Because reading $27{,}000$ GeoTIFF files repeatedly from network storage is a major I/O bottleneck, we implemented a resumable, lossless \texttt{uint16} chunked RGB cache ($512$ images per \texttt{.npz} chunk) that verifies shape, finite range, labels, and filename ordering against the official TorchGeo manifests. Notably, removing color also reduces input channels from $3$ to $1$; we explicitly track this channel-count coupling when interpreting differences between RGB and grayscale models.
+
+\begin{table}[t]
+\caption{Train-only normalization statistics computed over the $16{,}200$ training patches after dividing raw values by $10{,}000.0$.}
+\label{tab:norm-stats}
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Representation} & \textbf{Channel / Band} & \textbf{Train Mean} & \textbf{Train Std} \\
+\midrule
+RGB (3-channel) & Red (\texttt{B04})   & $0.10038$ & $0.06124$ \\
+                & Green (\texttt{B03}) & $0.10775$ & $0.03926$ \\
+                & Blue (\texttt{B02})  & $0.11426$ & $0.03379$ \\
+Grayscale (1-ch.) & Luminance ($0.299R + 0.587G + 0.114B$) & $0.10629$ & $0.04438$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Models, Training Protocol, and Planned Evaluation}
+
+\begin{itemize}
+    \item \textbf{Multinomial Logistic Regression (Baseline):} Flattens standardized $(C, 64, 64)$ patches into vectors of dimension $12{,}288$ (RGB, $122{,}890$ parameters) or $4{,}096$ (grayscale, $40{,}970$ parameters), followed by a single linear layer outputting $10$ class logits.
+    \item \textbf{Small CNN:} Uses two convolutional blocks---$\text{Conv2d}(C \to 16, 3\times 3, \text{pad}=1) \to \text{ReLU} \to \text{MaxPool}(2\times 2)$ followed by $\text{Conv2d}(16 \to 32, 3\times 3, \text{pad}=1) \to \text{ReLU} \to \text{MaxPool}(2\times 2)$---yielding $32\times 16\times 16 = 8{,}192$ flattened spatial features into a linear classification head ($87{,}018$ parameters for RGB; $86{,}730$ for grayscale). No pretrained weights or data augmentations are used so architectural and color effects remain isolated.
+    \item \textbf{Optimization and Evaluation Plan:} All four configurations share the PyTorch \citep{paszke2019pytorch} training loop with cross-entropy loss, Adam optimizer \citep{kingma2015adam} ($\text{lr}=10^{-3}$, weight decay $10^{-4}$), batch size $128$, maximum $25$ epochs, random seed $42$, and early stopping with patience $5$ monitored on \textbf{validation macro-F1}. Final evaluation will report test accuracy, macro-F1, per-class precision/recall/F1, row-normalized confusion matrices, and paired per-image RGB vs.\ grayscale error comparisons once the test lock is enabled.
+\end{itemize}
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[b]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{rgb_gray_comparison.png}
+        \caption{Display-scaled (\texttt{/3000}, clipped) RGB vs.\ grayscale views.}
+        \label{fig:rgb-gray}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.65\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{train_val_f1_curves.png}
+        \caption{Preliminary training vs.\ spatial validation macro-F1 curves across the four configurations. Logistic Regression exhibits noisy validation curves and early stopping, whereas the Small CNN steadily learns transferable spatial structure.}
+        \label{fig:val-curves}
+    \end{minipage}
+\end{figure}
+
+\section{Preliminary Results (Spatial Validation Split Only)}
+
+As of December 8, we have completed all four training configurations and audited them solely on the $5{,}400$-image spatial validation split; the $5{,}400$-image test set remains completely untouched. Table~\ref{tab:val-results} and Figure~\ref{fig:val-curves} summarize our preliminary validation findings:
+
+\begin{table}[t]
+\caption{Preliminary results on the spatial \textbf{validation} split ($5{,}400$ images; held-out test split remains locked). Recorded wall-clock times reflect different preliminary Colab runtimes (Phase~2 on CPU vs.\ Phase~3 on Tesla T4 GPU) and are noted for transparency pending matched-hardware timing.}
+\label{tab:val-results}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Architecture} & \textbf{Input} & \textbf{Params} & \textbf{Best / Run} & \textbf{Val Acc.} & \textbf{Val F1} & \textbf{Device} \\
+\midrule
+Logistic Regression & RGB       & $122{,}890$ & $9 / 14$  & $0.3502$ & $0.3403$ & CPU ($48.5\text{s}$) \\
+Logistic Regression & Grayscale & $40{,}970$  & $3 / 8$   & $0.2506$ & $0.1942$ & CPU ($27.6\text{s}$) \\
+Small CNN           & RGB       & $87{,}018$  & $12 / 17$ & $0.8007$ & $0.7469$ & T4 GPU ($61.1\text{s}$) \\
+Small CNN           & Grayscale & $86{,}730$  & $15 / 20$ & $0.7341$ & $0.6643$ & T4 GPU ($87.3\text{s}$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{enumerate}
+    \item \textbf{Clear preliminary advantage of spatial convolutions:} Even with fewer total parameters than RGB Logistic Regression ($87{,}018$ vs.\ $122{,}890$), the Small CNN raises validation macro-F1 from $0.3403$ to $0.7469$ ($+0.4066$) on RGB and from $0.1942$ to $0.6643$ ($+0.4701$) on grayscale.
+    \item \textbf{Consistent validation benefit from color:} Dropping RGB channels reduces validation macro-F1 by $0.1461$ for Logistic Regression and by $0.0826$ for Small CNN.
+    \item \textbf{Diagnostic findings guiding remaining work:} Inspecting Figure~\ref{fig:val-curves} and per-class validation F1 (Figure~\ref{fig:val-per-class}) reveals two critical behaviors to investigate before final testing. First, Logistic Regression validation curves oscillate noticeably, and \texttt{logistic\_grayscale} stopped after epoch~8 (best epoch~3) while completely collapsing on \texttt{SeaLake} ($0.0000$ validation F1, predicting $1{,}067/1{,}289$ \texttt{SeaLake} patches as \texttt{Forest}). Second, even for the Small CNN, validation performance lags on \texttt{Pasture} ($0.4451$ RGB, $0.4164$ grayscale) and confuses \texttt{PermanentCrop} with \texttt{HerbaceousVegetation} ($102/477$ RGB, $143/477$ grayscale). Third, because Phase~2 ran on CPU and Phase~3 ran on a Tesla T4 GPU, the recorded wall-clock times cannot yet be compared as same-hardware efficiency benchmarks.
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{validation_per_class_f1.png}
+    \caption{Preliminary per-class F1 scores on the spatial validation split ($5{,}400$ images). Notice the complete collapse of \texttt{logistic-grayscale} on \texttt{SeaLake} and the drop across all models on low-support or visually similar vegetated classes (\texttt{Pasture}, \texttt{HerbaceousVegetation}).}
+    \label{fig:val-per-class}
+\end{figure}
+
+\section{Current Status and Plan to Completion (Dec 8 -- Dec 31)}
+
+All infrastructure for reproducible data loading, caching, training, and artifact auditing is operational and verified by unit and contract tests. Between December 8 and the final deliverables (December 22 presentation and December 31 final report/code submission), we will execute the following remaining steps:
+\begin{itemize}
+    \item \textbf{Validation diagnostic \& optimization check (Dec 8--12):} Verify on train+validation only whether Logistic Regression instability stems from raw-pixel spatial non-invariance or Adam learning rate/regularization sensitivity, and verify whether any adjustment is warranted prior to model freeze.
+    \item \textbf{Matched-hardware computational timing (Dec 12--15):} Profile Logistic Regression and Small CNN training and inference on the \emph{same} compute device so our computational-efficiency comparison proposed in the project plan is fair and apples-to-apples.
+    \item \textbf{Locked held-out test evaluation (Dec 15--18):} Freeze checkpoint SHA-256 hashes, enable \texttt{LOCK\_SELECTION\_AND\_RUN\_FINAL\_TEST = True} exactly once in Notebook~04, and evaluate all four models on the $5{,}400$-image spatial test split.
+    \item \textbf{Post-hoc test error analysis \& final deliverables (Dec 18--31):} Generate test confusion matrices, rank top inter-class confusion pairs, perform paired per-image RGB vs.\ grayscale comparisons with qualitative visual examples, prepare the December 22 class presentation, and complete the 9-page final report and verified code archive by December 31.
+\end{itemize}
+
+\clearpage
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+
+\end{document}

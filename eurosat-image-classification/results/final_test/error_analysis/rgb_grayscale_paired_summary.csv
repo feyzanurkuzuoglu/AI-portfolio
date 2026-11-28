@@ -1,0 +1,9 @@
+architecture,outcome,images
+logistic,both_wrong,3003
+logistic,both_correct,925
+logistic,gray_only_correct,800
+logistic,rgb_only_correct,672
+cnn,both_correct,3506
+cnn,both_wrong,912
+cnn,rgb_only_correct,493
+cnn,gray_only_correct,489

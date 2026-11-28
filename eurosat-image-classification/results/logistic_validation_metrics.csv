@@ -1,0 +1,3 @@
+model,color_mode,parameters,best_epoch,val_accuracy,val_macro_f1,training_seconds,checkpoint
+Logistic Regression,rgb,122890,9,0.3501851851851852,0.34032960396095935,48.48824625399993,checkpoints/logistic_rgb_best.pt
+Logistic Regression,grayscale,40970,3,0.25055555555555553,0.1941867298331858,27.635590068000056,checkpoints/logistic_grayscale_best.pt

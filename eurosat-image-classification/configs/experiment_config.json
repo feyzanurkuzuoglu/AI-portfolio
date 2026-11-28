@@ -1,0 +1,20 @@
+{
+  "project": "EuroSAT architecture and color comparison",
+  "dataset_class": "torchgeo.datasets.EuroSATSpatial",
+  "dataset_split": "official longitude-based train/val/test",
+  "rgb_bands": ["B04", "B03", "B02"],
+  "image_size": [64, 64],
+  "num_classes": 10,
+  "seed": 42,
+  "scale_divisor": 10000.0,
+  "grayscale_weights": [0.299, 0.587, 0.114],
+  "batch_size": 128,
+  "num_workers": 0,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "max_epochs": 25,
+  "patience": 5,
+  "selection_metric": "validation_macro_f1",
+  "final_metrics": ["accuracy", "macro_f1"],
+  "use_augmentation": false
+}

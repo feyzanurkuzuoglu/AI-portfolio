@@ -1,0 +1,3 @@
+model,color_mode,parameters,best_epoch,val_accuracy,val_macro_f1,training_seconds,checkpoint
+Small CNN,rgb,87018,12,0.8007407407407408,0.7468851667897175,61.06550462400003,checkpoints/cnn_rgb_best.pt
+Small CNN,grayscale,86730,15,0.7340740740740741,0.6642563559992467,87.33321690300005,checkpoints/cnn_grayscale_best.pt

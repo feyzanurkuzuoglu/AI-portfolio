@@ -1,0 +1,7 @@
+{
+  "CNN_minus_Logistic_RGB_F1": 0.4149995808955363,
+  "CNN_minus_Logistic_grayscale_F1": 0.46695655799400615,
+  "RGB_minus_Gray_Logistic_F1": 0.0734411007469323,
+  "RGB_minus_Gray_CNN_F1": 0.021484123648462417,
+  "color_by_architecture_interaction_F1": -0.051956977098469886
+}

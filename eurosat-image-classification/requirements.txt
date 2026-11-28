@@ -1,0 +1,10 @@
+# Colab already supplies PyTorch; do not force a CPU replacement for its CUDA build.
+# TorchGeo supplies the geographically separated EuroSATSpatial split reader.
+torchgeo==0.10.1
+numpy
+pandas
+matplotlib
+scikit-learn
+nbformat
+jupyterlab
+pytest

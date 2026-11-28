@@ -1,0 +1,168 @@
+{
+  "test_samples": 5400,
+  "cnn_rgb_macro_f1": 0.6943939390723366,
+  "cnn_gray_macro_f1": 0.6729098154238742,
+  "logistic_rgb_macro_f1": 0.27939435817680036,
+  "logistic_gray_macro_f1": 0.205953257429868,
+  "cnn_minus_logistic_rgb_macro_f1": 0.41499958089553624,
+  "cnn_rgb_minus_gray_macro_f1": 0.021484123648462417,
+  "cnn_rgb_better_classes": [
+    "AnnualCrop",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River"
+  ],
+  "cnn_gray_better_classes": [
+    "Forest",
+    "HerbaceousVegetation",
+    "SeaLake"
+  ],
+  "top_confusion_pairs": {
+    "logistic_rgb": [
+      {
+        "true_class": "SeaLake",
+        "predicted_class": "HerbaceousVegetation",
+        "count": 357,
+        "fraction_of_true_class": 0.485054347826087
+      },
+      {
+        "true_class": "Forest",
+        "predicted_class": "SeaLake",
+        "count": 303,
+        "fraction_of_true_class": 0.28133704735376047
+      },
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "Highway",
+        "count": 268,
+        "fraction_of_true_class": 0.3284313725490196
+      },
+      {
+        "true_class": "Residential",
+        "predicted_class": "Highway",
+        "count": 207,
+        "fraction_of_true_class": 0.40828402366863903
+      },
+      {
+        "true_class": "AnnualCrop",
+        "predicted_class": "PermanentCrop",
+        "count": 198,
+        "fraction_of_true_class": 0.24205378973105135
+      }
+    ],
+    "logistic_grayscale": [
+      {
+        "true_class": "SeaLake",
+        "predicted_class": "Forest",
+        "count": 578,
+        "fraction_of_true_class": 0.7853260869565217
+      },
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "AnnualCrop",
+        "count": 246,
+        "fraction_of_true_class": 0.3014705882352941
+      },
+      {
+        "true_class": "AnnualCrop",
+        "predicted_class": "Industrial",
+        "count": 206,
+        "fraction_of_true_class": 0.25183374083129584
+      },
+      {
+        "true_class": "PermanentCrop",
+        "predicted_class": "AnnualCrop",
+        "count": 199,
+        "fraction_of_true_class": 0.6482084690553745
+      },
+      {
+        "true_class": "Residential",
+        "predicted_class": "AnnualCrop",
+        "count": 154,
+        "fraction_of_true_class": 0.3037475345167653
+      }
+    ],
+    "cnn_rgb": [
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "PermanentCrop",
+        "count": 281,
+        "fraction_of_true_class": 0.3443627450980392
+      },
+      {
+        "true_class": "AnnualCrop",
+        "predicted_class": "PermanentCrop",
+        "count": 128,
+        "fraction_of_true_class": 0.15647921760391198
+      },
+      {
+        "true_class": "AnnualCrop",
+        "predicted_class": "SeaLake",
+        "count": 92,
+        "fraction_of_true_class": 0.11246943765281174
+      },
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "Highway",
+        "count": 85,
+        "fraction_of_true_class": 0.10416666666666667
+      },
+      {
+        "true_class": "SeaLake",
+        "predicted_class": "Forest",
+        "count": 84,
+        "fraction_of_true_class": 0.11413043478260869
+      }
+    ],
+    "cnn_grayscale": [
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "PermanentCrop",
+        "count": 215,
+        "fraction_of_true_class": 0.26348039215686275
+      },
+      {
+        "true_class": "AnnualCrop",
+        "predicted_class": "PermanentCrop",
+        "count": 88,
+        "fraction_of_true_class": 0.10757946210268948
+      },
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "AnnualCrop",
+        "count": 67,
+        "fraction_of_true_class": 0.0821078431372549
+      },
+      {
+        "true_class": "HerbaceousVegetation",
+        "predicted_class": "Industrial",
+        "count": 67,
+        "fraction_of_true_class": 0.0821078431372549
+      },
+      {
+        "true_class": "PermanentCrop",
+        "predicted_class": "HerbaceousVegetation",
+        "count": 66,
+        "fraction_of_true_class": 0.21498371335504887
+      }
+    ]
+  },
+  "paired_outcome_counts": {
+    "cnn": {
+      "both_correct": 3506,
+      "rgb_only_correct": 493,
+      "gray_only_correct": 489,
+      "both_wrong": 912
+    },
+    "logistic": {
+      "both_correct": 925,
+      "rgb_only_correct": 672,
+      "gray_only_correct": 800,
+      "both_wrong": 3003
+    }
+  },
+  "methodological_note": "Descriptive held-out test error analysis only; do not retune on test."
+}

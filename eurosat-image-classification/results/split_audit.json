@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "train": 16200,
+    "val": 5400,
+    "test": 5400
+  },
+  "total_unique_images": 27000,
+  "overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "split_method": "TorchGeo EuroSATSpatial official longitude-based manifests"
+}

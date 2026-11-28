@@ -1,0 +1,23 @@
+{
+  "dataset": "EuroSATSpatial official longitude-separated splits",
+  "stats_sha256": "cf76504bdeba4e0b96508608fcb5ae58a90026805f8e71471b85ffc0b7b6776e",
+  "config": {
+    "rgb_bands": [
+      "B04",
+      "B03",
+      "B02"
+    ],
+    "scale_divisor": 10000.0,
+    "grayscale_weights": [
+      0.299,
+      0.587,
+      0.114
+    ]
+  },
+  "models": {
+    "logistic_rgb": "66b5ca7881f0b5744f688419b6f749ad34ad5616aef48d867b535ba9449d9e1a",
+    "logistic_grayscale": "be0d88fcb924e3eb352ba1416c243f46287eea3c6d0b36ea5b03d4f02c0ebabe",
+    "cnn_rgb": "9aa14e606c1343dc2189ac9e4f7ffbf397100fab1714efffe8289250f5360b4b",
+    "cnn_grayscale": "993c7312991793e19d74fde1a1ebccb3b1b9dc5885339322bd30812df1769a9e"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "total_images": 16200,
+  "sampled_images_checked": 12,
+  "image_shape": [
+    3,
+    64,
+    64
+  ],
+  "image_dtype": "torch.float32",
+  "observed_min": 237.0,
+  "observed_max": 4830.0,
+  "observed_labels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ]
+}

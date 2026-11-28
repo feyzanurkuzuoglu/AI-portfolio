@@ -1,0 +1,9 @@
+{
+  "best_epoch": 15,
+  "best_val_accuracy": 0.7340740740740741,
+  "best_val_macro_f1": 0.6642563559992467,
+  "best_val_loss": 0.9416604922104765,
+  "epochs_run": 20,
+  "training_seconds": 87.33321690300005,
+  "checkpoint": "checkpoints/cnn_grayscale_best.pt"
+}
