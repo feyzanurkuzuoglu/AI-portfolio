@@ -1,6 +1,6 @@
 # AID202 Project 02 — Architecture and Color Information in Satellite Image Classification
 
-**Team:** Merve Baykan and Feyza Nur Kuzuoğlu  
+**Team:** Feyza Nur Kuzuoğlu  
 **Submission type:** reproducible notebook workflow **plus** complete saved results/checkpoints  
 **Read this page before running the notebooks.**
 
